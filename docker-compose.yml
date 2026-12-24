@@ -1,0 +1,23 @@
+# Local build route (CasaOS tap route: casaos-compose.yml).
+services:
+  fantastic-intern:
+    build: .
+    container_name: fantastic-intern
+    restart: unless-stopped
+    ports:
+      - "8766:8766"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      OLLAMA_URL: "http://host.docker.internal:11434"
+      MODEL: "qwen2.5-coder:3b"
+      WORKSPACE: "/workspace"
+    volumes:
+      - ./workspace:/workspace
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

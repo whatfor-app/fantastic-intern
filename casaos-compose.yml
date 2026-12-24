@@ -1,0 +1,46 @@
+# Fantastic Intern — CasaOS Custom Install paste.
+# CasaOS -> Apps -> Install a customized app -> paste this whole file.
+# Prerequisite: Ollama already running on the NAS with qwen2.5-coder:3b
+# pulled. This app NEVER downloads a model and never loads one until
+# you tap "Ask intern". Put code to work on in:
+#   /DATA/AppData/fantastic-intern/workspace
+# Then open http://<nas>:8766 on your phone.
+# Pin an immutable sha-<short> tag for updates; `latest` may reuse cache.
+services:
+  fantastic-intern:
+    image: ghcr.io/whatfor-app/fantastic-intern:latest
+    container_name: fantastic-intern
+    # Non-root; 1000 is the usual CasaOS/Ubuntu first user so the
+    # AppData workspace (owned by that user) stays writable.
+    # If `id -u` on the NAS differs, change this to match.
+    user: "1000:1000"
+    restart: unless-stopped
+    ports:
+      - "8766:8766"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      OLLAMA_URL: "http://host.docker.internal:11434"
+      MODEL: "qwen2.5-coder:3b"
+      WORKSPACE: "/workspace"
+      PORT: "8766"
+    volumes:
+      - /DATA/AppData/fantastic-intern/workspace:/workspace
+    # Gentle on the production NAS: the model lives in Ollama, this
+    # harness is just stdlib Python glue.
+    mem_limit: 256m
+    cpus: 0.5
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+x-casaos:
+  main: fantastic-intern
+  title:
+    en_us: Fantastic Intern
+  description:
+    en_us: Mini agent harness for the local Qwen2.5-Coder 3B in Ollama. Proposes diffs, applies only on your tap.
+  port_map: "8766"
+  scheme: http
+  index: /
